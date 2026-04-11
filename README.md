@@ -4,7 +4,7 @@
 # Run Locally
 # Clone the repo
 
-git clone https://github.com/YOUR_USERNAME/bhasha-bridge.git
+git clone https://github.com/abhinav2-005/Smart_Expense_Tracker
 
 cd Smart_Expense_Tracker
 
