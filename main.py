@@ -65,46 +65,68 @@ def main_func(curr_user,month):
         main_func(curr_user,month)
 
     if choice == 5:
-        return 
+        start()
 
-while True:
-    print("====== Welcome to Expense Tracker ======")
-    print("1.Login \n2.Register \n3.Exit")
-    user_choice = int(input("Enter choice:"))
-
-    if user_choice == 3:
-        exit()
-
+def login():
     file = "users.csv"
+    print("=====Login=====")
+    user_name = input("Enter username:")
+    password = input("Enter password:")
+    flag = False
 
-    if user_choice == 2:
-        print("=====Register=====")
-        user_name = input("Enter username:")
-        password = input("Enter password:")
+    with open(file,"r") as f:
+        reader = csv.reader(f)
+        next(reader)
+        for row in reader:
+            if user_name == row[0] and password == row[1]:
+                main_func(row[0],month)
+                flag = True
+        
+        if not flag:
+            print("user not found")
 
-        with open(file,"a",newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow([user_name,password])
-            print("account created successfully")
-        main_func(user_name,month)
 
+def register():
+    file = "users.csv"
+    print("=====Register=====")
+    user_name = input("Enter username:")
+    password = input("Enter password:")
+    
+    with open(file,'r') as f:
+        reader = csv.reader(f)
+        next(reader)
+        for row in reader:
+            if row[0] == user_name:
+                print("user already exists")
+                login()
+                return 
+            
+    with open(file,"a",newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([user_name,password])
+        print("account created successfully")
+    main_func(user_name,month)
 
-    if user_choice == 1:
-        def login():
-            print("=====Login=====")
-            user_name = input("Enter username:")
-            password = input("Enter password:")
-            flag = False
+def start():
+    while True:
+        print("====== Welcome to Expense Tracker ======")
+        print("1.Login \n2.Register \n3.Exit")
 
-            with open(file,"r") as f:
-                reader = csv.reader(f)
-                next(reader)
-                for row in reader:
-                    if user_name == row[0] and password == row[1]:
-                        main_func(row[0],month)
-                        flag = True
-                
-                if not flag:
-                    print("user not found")
-                
-        login()
+        try:
+            user_choice = int(input("Enter choice:"))
+        except:
+            print("enter a number")
+            print("====== Welcome to Expense Tracker ======")
+            print("1.Login \n2.Register \n3.Exit")
+            user_choice = int(input("Enter choice:"))
+
+        if user_choice == 1:      
+            login()
+
+        if user_choice == 2:
+            register()
+
+        if user_choice == 3:
+            exit()
+
+start()
