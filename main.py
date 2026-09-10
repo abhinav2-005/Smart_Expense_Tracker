@@ -12,60 +12,55 @@ month = time[5:7]
 
 def main_func(curr_user,month):
 
-    print(f"====== Smart Expense Tracker ====== {curr_user}")
-    df = pd.read_csv("expences.csv")
-    df = df[df["username"] == curr_user]
+    while True:
+        print(f"====== Smart Expense Tracker ====== {curr_user}")
+        df = pd.read_csv("expences.csv")
+        df = df[df["username"] == curr_user]
+        choice = int(input("1. Add Expense\n2. View Expenses\n3. Monthly Summary\n4. Category Breakdown\n5. Exit\n"))
+        if choice == 1:
+            date = input("Enter Date (YYYY-MM-DD):")
+            category = input("Enter Category (Food/Travel/Bills):")
+            amount = int(input("Enter amount:"))
+            Description = input("Enter Description:")
 
-    choice = int(input("1. Add Expense\n2. View Expenses\n3. Monthly Summary\n4. Category Breakdown\n5. Exit\n"))
+            with open("expences.csv",'a',newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow([curr_user,date,category,amount,Description])
+            print("Expences added")
 
-    if choice == 1:
-        date = input("Enter Date (YYYY-MM-DD):")
-        category = input("Enter Category (Food/Travel/Bills):")
-        amount = int(input("Enter amount:"))
-        Description = input("Enter Description:")
+        elif choice == 2:
+            category_data = df.groupby("category")["amount"].sum().reset_index()
+            sns.barplot(x = "category",y = "amount", data = category_data)
+            plt.title("Expences")
+            plt.show()
 
-        with open("expences.csv",'a',newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow([curr_user,date,category,amount,Description])
-        print("Expences added")
-        main_func(curr_user,month)
+        elif choice == 3:
+            def extract_month(text):
+                return text[5:7]
+            
+            df['month'] = df['date'].apply(extract_month)
+            new_df = df[df['month'] == month]
+            if new_df.empty:
+                print("Nothing's added this month")
+            else:
+                new_df.sort_values(by = 'amount',ascending = False,inplace = True)
+                print(new_df)
+                print()
+                print(f"Breakdown :\n{new_df.groupby('category')['amount'].sum()}")
+                print()
+                print(f"Highest spending category\n{new_df.head(1)[['category','amount']]}")
+                print()
 
-    if choice == 2:
-        category_data = df.groupby("category")["amount"].sum().reset_index()
-        sns.barplot(x = "category",y = "amount", data = category_data)
-        plt.title("Expences")
-        plt.show()
-        main_func(curr_user,month)
+        elif choice == 4:
+            category_data = df.groupby("category")["amount"].sum()
 
-    if choice == 3:
-        def extract_month(text):
-            return text[5:7]
-        
-        df['month'] = df['date'].apply(extract_month)
-        new_df = df[df['month'] == month]
-        if new_df.empty:
-            print("Nothing's added this month")
+            category_data.plot(kind="pie", autopct="%1.1f%%")
+            plt.title("Category Breakdown")
+            plt.ylabel("")
+            plt.show()
+
         else:
-            new_df.sort_values(by = 'amount',ascending = False,inplace = True)
-            print(new_df)
-            print()
-            print(f"Breakdown :\n{new_df.groupby('category')['amount'].sum()}")
-            print()
-            print(f"Highest spending category\n{new_df.head(1)[['category','amount']]}")
-            print()
-        main_func(curr_user,month)
-
-    if choice == 4:
-        category_data = df.groupby("category")["amount"].sum()
-
-        category_data.plot(kind="pie", autopct="%1.1f%%")
-        plt.title("Category Breakdown")
-        plt.ylabel("")
-        plt.show()
-        main_func(curr_user,month)
-
-    if choice == 5:
-        start()
+            return 
 
 def login():
     file = "users.csv"
